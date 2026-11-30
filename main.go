@@ -437,13 +437,7 @@ func estimate(info *Info, pr preset) int64 {
 	if dur <= 0 {
 		dur = 1
 	}
-	var audioKbps float64 = 128
-	if info.HasAudio && info.ABitrate > 0 {
-		audioKbps = float64(info.ABitrate) / 1000
-	} else if !info.HasAudio {
-		audioKbps = 0
-	}
-	est := (bpp*float64(info.Width)*float64(info.Height)*info.FPS + audioKbps*1000) * dur / 8
+	est := (bpp*float64(info.Width)*float64(info.Height)*info.FPS + float64(audioKbps(info))*1000) * dur / 8
 	if est < 1<<20 {
 		est = 1 << 20
 	}

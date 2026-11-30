@@ -73,16 +73,22 @@ func appendAudio(a []string, pl plan) []string {
 	return append(a, "-c:a", "aac", "-b:a", "128k", "-ac", "2")
 }
 
+// audioKbps is the audio bitrate both the size estimate and the two-pass
+// video budget agree on: known bitrate when probed, 128k fallback for audio
+// streams that hide it, zero when there is no audio track at all.
+func audioKbps(info *Info) int64 {
+	if info == nil || !info.HasAudio {
+		return 0
+	}
+	if info.ABitrate > 0 {
+		return int64(info.ABitrate) / 1000
+	}
+	return 128
+}
+
 func videoBitrate(target int64, info *Info) string {
 	budget := int64(float64(target) * 0.98)
-	var audioKbps int64
-	if info != nil && info.HasAudio {
-		if info.ABitrate > 0 {
-			audioKbps = int64(info.ABitrate) / 1000
-		} else {
-			audioKbps = 128
-		}
-	}
+	audioKbps := audioKbps(info)
 	dur := 1.0
 	if info != nil && info.Duration > 0 {
 		dur = info.Duration.Seconds()
